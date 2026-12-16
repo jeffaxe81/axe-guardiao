@@ -1,0 +1,2 @@
+package com.axe.guardiao.message
+fun impersonationSignals(text:String):Boolean {val t=normalizedText(text);return listOf("sou do banco","central de seguranca","falso funcionario","sou seu filho").any(t::contains)}
