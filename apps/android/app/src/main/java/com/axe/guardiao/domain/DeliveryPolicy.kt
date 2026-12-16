@@ -1,6 +1,6 @@
 package com.axe.guardiao.domain
 fun requiresHumanFollowup(state: DeliveryState): Boolean = when (state) {
-    DeliveryState.ATTENDED, DeliveryState.EXPIRED -> false
+    DeliveryState.ATTENDED -> false
     else -> true
 }
 fun priority(kind: EventKind): Int = when(kind) {
