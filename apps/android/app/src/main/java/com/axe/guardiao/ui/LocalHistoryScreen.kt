@@ -13,6 +13,7 @@ import kotlinx.coroutines.*
  fun load(after:ProtectionEvent?){
   if(busy)return
   busy=true
+  status="Consultando registros locais…"
   scope.launch{
    try{
     val next=withContext(Dispatchers.IO){repository().history(20,after?.createdAtMillis,after?.id)}
@@ -29,7 +30,7 @@ import kotlinx.coroutines.*
  StatusText(status)
  page.forEach{event->
   val label=when(event.kind){EventKind.HELP->"Pedido de ajuda";EventKind.WELLBEING->"Registro de bem-estar";EventKind.FRAUD_WARNING->"Aviso de fraude"}
-  StatusText(label+" — "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(event.createdAtMillis)))
+  androidx.compose.material3.Text(label+" — "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(event.createdAtMillis)),fontSize=androidx.compose.ui.unit.TextUnit(24f,androidx.compose.ui.unit.TextUnitType.Sp))
  }
  AccessibleButton("Próxima página",{page.lastOrNull()?.let{load(it)}},!busy && !ended && page.size==20)
  }
