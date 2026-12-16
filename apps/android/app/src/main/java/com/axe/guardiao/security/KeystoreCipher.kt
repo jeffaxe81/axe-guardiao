@@ -9,12 +9,13 @@ import javax.crypto.spec.GCMParameterSpec
 
 class KeystoreCipher {
     private val alias = "axe.guardiao.event.v1"
-    @Synchronized private fun key(create: Boolean): SecretKey {
+    private companion object { val keyLock=Any() }
+    private fun key(create: Boolean): SecretKey = synchronized(keyLock) {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (store.getKey(alias, null) as? SecretKey)?.let { return it }
+        (store.getKey(alias, null) as? SecretKey)?.let { return@synchronized it }
         check(!store.containsAlias(alias)) { "Unexpected key type" }
         check(create) { "Encryption key unavailable" }
-        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
+        KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
             init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setRandomizedEncryptionRequired(true).setKeySize(256).build())
