@@ -1,2 +1,2 @@
 package com.axe.guardiao.domain
-fun validConsent(consent:PrivacyConsent?,purpose:ConsentPurpose,version:Int,now:Long)=consent!=null && consent.purpose==purpose && consent.granted && consent.policyVersion==version && consent.recordedAt in 1..now
+fun validConsent(consent:PrivacyConsent?,purpose:ConsentPurpose,version:Int,now:Long)=version>0 && now>0 && consent!=null && consent.purpose==purpose && consent.granted && consent.policyVersion==version && consent.recordedAt in 1..now
