@@ -9,8 +9,8 @@ import androidx.compose.ui.unit.dp
 import com.axe.guardiao.domain.*
 import com.axe.guardiao.message.LocalMessageAnalyzer
 import kotlinx.coroutines.launch
-@Composable fun AnalysisScreen(){
- var text by remember { mutableStateOf("") }; var result by remember { mutableStateOf("Nenhuma análise realizada") }
+@Composable fun AnalysisScreen(initialText:String="") {
+ var text by remember { mutableStateOf(initialText) }; var result by remember { mutableStateOf("Nenhuma análise realizada") }
  val scope=rememberCoroutineScope()
  Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)){
  Text("Analisar mensagem ou link")
