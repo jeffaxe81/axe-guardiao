@@ -54,10 +54,11 @@ class MainActivity:ComponentActivity(){
  Route.ANALYSIS->AnalysisScreen(payload)
  Route.CAMERA->Box(Modifier.weight(1f)){QrScanPage({home()},{payload=it;navigate(Route.ANALYSIS)})}
  Route.FAMILY_SETUP->Column(Modifier.verticalScroll(rememberScrollState())){FamilyContactScreen({contact->action{withContext(Dispatchers.IO){family.get().save(contact)};contactStatus(true)}},{remove()},enabled=!busy)}
- Route.PRIVACY->Column(Modifier.verticalScroll(rememberScrollState())){PrivacyActions(onRemoveContact={remove()},enabled=!busy);EventEraseConfirmation(onErase={action{val count=withContext(Dispatchers.IO){eventPrivacy.get().eraseConfirmed(true)};"Registros locais excluídos: $count."}},enabled=!busy)}
+ Route.PRIVACY->Column(Modifier.verticalScroll(rememberScrollState())){PrivacyActions(onRemoveContact={remove()},enabled=!busy);AccessibleButton("Consultar quantidade de registros",{action{val count=withContext(Dispatchers.IO){eventPrivacy.get().count()};"Registros neste aparelho: $count."}},!busy);EventEraseConfirmation(onErase={action{val count=withContext(Dispatchers.IO){eventPrivacy.get().eraseConfirmed(true)};"Registros locais excluídos: $count."}},enabled=!busy)}
  else->Column(Modifier.verticalScroll(rememberScrollState())){
  AccessibleHeading("AXE Guardião")
  AccessibleButton("Ligar para família",{action{val contact=withContext(Dispatchers.IO){family.get().read()};if(contact==null)"Cadastre um contato autorizado." else if(dialFamily(this@MainActivity,contact.e164))"Discador aberto. Confirme a ligação." else "Discador indisponível. Use o telefone para pedir ajuda."}},!busy)
+ HelpGuidance()
  AccessibleButton("Registrar pedido de ajuda local",{record(EventKind.HELP)},!busy)
  AccessibleButton("Registrar que estou bem",{record(EventKind.WELLBEING)},!busy)
  AccessibleButton("Analisar mensagem",{payload="";navigate(Route.ANALYSIS)})
@@ -65,7 +66,6 @@ class MainActivity:ComponentActivity(){
  AccessibleButton("Contato familiar",{navigate(Route.FAMILY_SETUP)})
  AccessibleButton("Privacidade",{navigate(Route.PRIVACY)})
  ProtectionAvailability()
- HelpGuidance()
  }
  }
  }}})
