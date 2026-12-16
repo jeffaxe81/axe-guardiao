@@ -27,13 +27,16 @@ class EncryptedRecordStore(context:Context,private val cipher:KeystoreCipher,nam
  fun write(value:ByteArray)=synchronized(lock){
   require(value.size<=65536)
   read()?.fill(0)
-  val encrypted=cipher.encrypt(value,aad)
+  val copy=value.copyOf()
+  try{
+  val encrypted=cipher.encrypt(copy,aad)
   try{
    val stream=file.startWrite()
    try{stream.write(encrypted);file.finishWrite(stream)}catch(e:Exception){file.failWrite(stream);throw e}
    val verified=read()?:error("Record missing after write")
-   try{check(verified.contentEquals(value)){"Record verification failed"}}finally{verified.fill(0)}
+   try{check(verified.contentEquals(copy)){"Record verification failed"}}finally{verified.fill(0)}
   }finally{encrypted.fill(0)}
+  }finally{copy.fill(0)}
  }
  fun clear()=synchronized(lock){checkPaths();file.delete();check(!exists() && !incomplete()){"Record deletion failed"}}
 }
