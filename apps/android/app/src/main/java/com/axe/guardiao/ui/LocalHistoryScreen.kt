@@ -1,5 +1,6 @@
 package com.axe.guardiao.ui
 import androidx.compose.runtime.*
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Column
 import com.axe.guardiao.domain.*
 import com.axe.guardiao.storage.LocalEventPrivacy
@@ -30,7 +31,7 @@ import kotlinx.coroutines.*
  StatusText(status)
  page.forEach{event->
   val label=when(event.kind){EventKind.HELP->"Pedido de ajuda";EventKind.WELLBEING->"Registro de bem-estar";EventKind.FRAUD_WARNING->"Aviso de fraude"}
-  androidx.compose.material3.Text(label+" — "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(event.createdAtMillis)),fontSize=androidx.compose.ui.unit.TextUnit(24f,androidx.compose.ui.unit.TextUnitType.Sp))
+  androidx.compose.material3.Text(label+" — "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(event.createdAtMillis)),fontSize=24.sp)
  }
  AccessibleButton("Próxima página",{page.lastOrNull()?.let{load(it)}},!busy && !ended && page.size==20)
  }
