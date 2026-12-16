@@ -5,4 +5,4 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-@Composable fun AccessibleButton(label:String,onClick:()->Unit,enabled:Boolean=true){Button(onClick=onClick,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=72.dp)){Text(label,fontSize=24.sp)}}
+@Composable fun AccessibleButton(label:String,onClick:()->Unit,enabled:Boolean=true){Button(onClick=onClick,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=72.dp)){Text(label,fontSize=28.sp,textAlign=androidx.compose.ui.text.style.TextAlign.Center)}}
