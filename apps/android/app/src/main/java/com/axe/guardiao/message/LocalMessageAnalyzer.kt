@@ -1,0 +1,15 @@
+package com.axe.guardiao.message
+import com.axe.guardiao.domain.*
+class LocalMessageAnalyzer : MessageAnalyzer {
+ override suspend fun analyze(input: SharedInput): Assessment {
+ val text=when(input){is SharedInput.Text->input.value;is SharedInput.Qr->input.payload}
+ if(!validateSharedInput(text)) return Assessment(Risk.UNKNOWN)
+ val signals=textSignals(text)
+ val urls=extractUrls(text).flatMap(::urlSignals)
+ return Assessment(when {
+ signals.size>=3 -> Risk.HIGH
+ signals.size>=2 || urls.isNotEmpty() -> Risk.MODERATE
+ else -> Risk.UNKNOWN
+ })
+ }
+}
