@@ -10,7 +10,7 @@ class OnnxSession(bytes:ByteArray,manifest:ModelManifest):AutoCloseable {
  @Synchronized fun score(features:FloatArray):Float? {
  check(!closed)
  require(features.size==6 && features.all{it.isFinite() && it in 0f..1f})
- return OnnxTensor.createTensor(env,arrayOf(features)).use{tensor->session.run(mapOf(input to tensor)).use{result->
+ return OnnxTensor.createTensor(env,arrayOf(features.copyOf())).use{tensor->session.run(mapOf(input to tensor)).use{result->
  val value=result.get(output).orElse(null)?.value as? Array<*>;val row=value?.singleOrNull() as? FloatArray;row?.singleOrNull()?.takeIf{it.isFinite() && it in 0f..1f}
  }}
  }
