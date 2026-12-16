@@ -10,7 +10,7 @@ import com.axe.guardiao.domain.*
 import com.axe.guardiao.message.LocalMessageAnalyzer
 import kotlinx.coroutines.launch
 @Composable fun AnalysisScreen(initialText:String="") {
- var text by remember { mutableStateOf(initialText) }; var result by remember { mutableStateOf("Nenhuma análise realizada") }
+ var text by remember { mutableStateOf(initialText) }; var result by remember { mutableStateOf("Nenhuma análise realizada") }; var qrNotice by remember { mutableStateOf("") }
  val scope=rememberCoroutineScope()
  val analyzer=remember{com.axe.guardiao.ai.HybridAnalyzer(LocalMessageAnalyzer(),com.axe.guardiao.ai.UnavailableInference())}
  var generation by remember{mutableStateOf(0L)}
@@ -18,10 +18,11 @@ import kotlinx.coroutines.launch
  Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)){
  AccessibleHeading("Analisar mensagem ou link")
  AnalysisNotice()
- if(text.isNotBlank()) QrResult(text)
- OutlinedTextField(value=text,onValueChange={if(it.length<=16384){job?.cancel();text=it;generation++;result="Análise pendente"}},label={Text("Cole voluntariamente o conteúdo")})
- Button(onClick={val input=text;val request=++generation;job?.cancel();job=scope.launch{val a=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){analyzer.analyze(SharedInput.Text(input))};if(generation==request)result=when(a.risk){Risk.HIGH,Risk.CRITICAL->"Sinais fortes de golpe. Não pague nem compartilhe códigos.";Risk.MODERATE->"Atenção: confirme por canal oficial.";else->"Risco desconhecido. Não é garantia de segurança."}}},enabled=validateSharedInput(text),modifier=Modifier.heightIn(min=72.dp)){Text("Analisar")}
+ 
+ OutlinedTextField(value=text,onValueChange={if(it.length<=16384){job?.cancel();text=it;generation++;qrNotice="";result="Análise pendente"}},label={Text("Cole voluntariamente o conteúdo")})
+ Button(onClick={val input=text;val request=++generation;job?.cancel();job=scope.launch{val a=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){analyzer.analyze(SharedInput.Text(input))};val guidance=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){com.axe.guardiao.message.qrGuidance(com.axe.guardiao.message.classifyQr(input))};if(generation==request){qrNotice=guidance;result=when(a.risk){Risk.HIGH,Risk.CRITICAL->"Sinais fortes de golpe. Não pague nem compartilhe códigos.";Risk.MODERATE->"Atenção: confirme por canal oficial.";else->"Risco desconhecido. Não é garantia de segurança."}}}},enabled=validateSharedInput(text),modifier=Modifier.heightIn(min=72.dp)){Text("Analisar")}
  StatusText(result)
- AccessibleButton("Limpar conteúdo",{job?.cancel();text="";generation++;result="Conteúdo removido"})
+ if(qrNotice.isNotEmpty())StatusText(qrNotice)
+ AccessibleButton("Limpar conteúdo",{job?.cancel();text="";generation++;qrNotice="";result="Conteúdo removido"})
  }
 }
