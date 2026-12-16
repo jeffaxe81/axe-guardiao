@@ -1,2 +1,2 @@
 package com.axe.guardiao.reputation
-fun validSnapshotEntry(entry:ReputationEntry,now:Long,maxAge:Long)=entry.e164.matches(Regex("^\\+[1-9][0-9]{6,14}$")) && validCacheWindow(now,entry.expiresAtMillis,maxAge)
+fun validSnapshotEntry(entry:ReputationEntry,now:Long,maxAge:Long)=entry.e164.matches(Regex("^[+][1-9][0-9]{6,14}$")) && validCacheWindow(now,entry.expiresAtMillis,maxAge)
