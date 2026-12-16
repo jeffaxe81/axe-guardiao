@@ -6,11 +6,12 @@ class SnapshotInstaller(private val verifier:SnapshotVerifier,private val versio
  if(now<=0)return false
  val copy=payload.copyOf()
  if(!verifier.verify(copy,signature.copyOf()))return false
- val snapshot=try{parseSnapshot(copy,maxOf(now,System.currentTimeMillis()))}catch(_:Exception){return false}
+ val installedAt=maxOf(now,System.currentTimeMillis())
+ val snapshot=try{parseSnapshot(copy,installedAt)}catch(_:Exception){return false}
  val previous=try{versions.read()?.let{bytes->try{bytes.decodeToString(throwOnInvalidSequence=true).toLong().also{require(it>0)}}finally{bytes.fill(0)}}?:0L}catch(_:Exception){return false}
  if(!newerSnapshot(snapshot.version,previous) || snapshot.expiresAt<=System.currentTimeMillis())return false
  try{versions.write(snapshot.version.toString().encodeToByteArray())}catch(_:Exception){return false}
- try{cache.replace(snapshot.entries, SnapshotClock(now))}catch(_:Exception){cache.clear();return false}
+ try{cache.replace(snapshot.entries, SnapshotClock(installedAt))}catch(_:Exception){cache.clear();return false}
  return true
  }
 }
