@@ -31,13 +31,14 @@ class MainActivity:ComponentActivity(){
  com.axe.guardiao.security.protectScreen(this)
  val shared=sharedText(intent)
  intent.removeExtra(android.content.Intent.EXTRA_TEXT)
+ intent.clipData=null
  setContent{MaterialTheme{
  var status by remember{mutableStateOf("Modo local. Nenhum alerta remoto disponível.")}
  var busy by remember{mutableStateOf(false)}
  var savedRoute by rememberSaveable{mutableStateOf(Route.HOME.name)}
  val stack=remember{mutableStateListOf(Route.HOME).apply{if(shared!=null)add(Route.SHARE) else {val restored=runCatching{Route.valueOf(savedRoute)}.getOrDefault(Route.HOME);val safe=com.axe.guardiao.navigation.restorableRoute(restored);if(safe!=Route.HOME)add(safe)}}}
  SideEffect{savedRoute=com.axe.guardiao.navigation.restorableRoute(stack.last()).name}
- fun navigate(route:Route){if(stack.last()!=route)stack.add(route)}
+ fun navigate(route:Route){if(stack.last()!=route){while(stack.size>1)stack.removeAt(stack.lastIndex);if(route!=Route.HOME)stack.add(route)}}
  fun home(){while(stack.size>1)stack.removeAt(stack.lastIndex)}
  var payload by remember{mutableStateOf(shared.orEmpty())}
  val scope=rememberCoroutineScope()
