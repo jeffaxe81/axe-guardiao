@@ -5,7 +5,7 @@ class OnnxSession(bytes:ByteArray,manifest:ModelManifest):AutoCloseable {
  private val session:OrtSession
  private val input=manifest.inputName
  private val output=manifest.outputName
- init { require(verifyModel(bytes,manifest));session=OrtSession.SessionOptions().use{env.createSession(bytes,it)} }
+ init { require(manifest.valid() && bytes.size.toLong()==manifest.size); val copy=bytes.copyOf(); try { require(verifyModel(copy,manifest));session=OrtSession.SessionOptions().use{env.createSession(copy,it)} } finally {copy.fill(0)} }
  @Synchronized fun score(features:FloatArray):Float? {
  require(features.size==6 && features.all{it.isFinite()})
  return OnnxTensor.createTensor(env,arrayOf(features)).use{tensor->session.run(mapOf(input to tensor)).use{result->
