@@ -1,5 +1,8 @@
 package com.axe.guardiao
 import android.os.Bundle
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.ui.NavDisplay
+import com.axe.guardiao.navigation.Route
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.*
@@ -29,7 +32,9 @@ class MainActivity:ComponentActivity(){
  setContent{MaterialTheme{
  var status by remember{mutableStateOf("Modo local. Nenhum alerta remoto disponível.")}
  var busy by remember{mutableStateOf(false)}
- var page by remember{mutableStateOf(if(shared!=null)"share" else "home")}
+ val stack=remember{mutableStateListOf(Route.HOME).apply{if(shared!=null)add(Route.SHARE)}}
+ fun navigate(route:Route){if(stack.last()!=route)stack.add(route)}
+ fun home(){stack.clear();stack.add(Route.HOME)}
  var payload by remember{mutableStateOf(shared.orEmpty())}
  val scope=rememberCoroutineScope()
  fun action(block:suspend ()->String){if(busy)return;busy=true;scope.launch{try{status=block()}catch(e:CancellationException){throw e}catch(_:Exception){status="Operação indisponível. Nenhum alerta enviado."}finally{busy=false}}}
@@ -37,25 +42,27 @@ class MainActivity:ComponentActivity(){
  fun remove()=action{withContext(Dispatchers.IO){family.get().remove()};contactRemovalNotice()}
  Column{
  StatusText(status)
- if(page!="home")AccessibleButton("Voltar",{page="home";payload=""})
- when(page){
- "share"->ShareReview({page="analysis"},{payload="";page="home"})
- "analysis"->AnalysisScreen(payload)
- "camera"->Box(Modifier.weight(1f)){QrScanPage({page="home"},{payload=it;page="analysis"})}
- "family"->Column(Modifier.verticalScroll(rememberScrollState())){FamilyContactScreen({contact->action{withContext(Dispatchers.IO){family.get().save(contact)};contactStatus(true)}},{remove()})}
- "privacy"->PrivacyActions{remove()}
+ NavDisplay(backStack=stack,onBack={if(stack.size>1){stack.removeAt(stack.lastIndex);payload=""}},entryProvider={route->NavEntry(route){
+ if(route!=Route.HOME)AccessibleButton("Voltar",{home();payload=""})
+ when(route){
+ Route.SHARE->ShareReview({navigate(Route.ANALYSIS)},{payload="";home()})
+ Route.ANALYSIS->AnalysisScreen(payload)
+ Route.CAMERA->Box(Modifier.fillMaxSize()){QrScanPage({home()},{payload=it;navigate(Route.ANALYSIS)})}
+ Route.FAMILY_SETUP->Column(Modifier.verticalScroll(rememberScrollState())){FamilyContactScreen({contact->action{withContext(Dispatchers.IO){family.get().save(contact)};contactStatus(true)}},{remove()})}
+ Route.PRIVACY->PrivacyActions{remove()}
  else->Column(Modifier.verticalScroll(rememberScrollState())){
  AccessibleHeading("AXE Guardião")
  AccessibleButton("Ligar para família",{action{val contact=withContext(Dispatchers.IO){family.get().read()};if(contact!=null && dialFamily(this@MainActivity,contact.e164))"Discador aberto. Confirme a ligação." else "Cadastre um contato autorizado."}},!busy)
  AccessibleButton("Preciso de ajuda",{record(EventKind.HELP)},!busy)
  AccessibleButton("Estou bem",{record(EventKind.WELLBEING)},!busy)
- AccessibleButton("Analisar mensagem",{payload="";page="analysis"})
- AccessibleButton("Ler QR Code",{page="camera"})
- AccessibleButton("Contato familiar",{page="family"})
- AccessibleButton("Privacidade",{page="privacy"})
+ AccessibleButton("Analisar mensagem",{payload="";navigate(Route.ANALYSIS)})
+ AccessibleButton("Ler QR Code",{navigate(Route.CAMERA)})
+ AccessibleButton("Contato familiar",{navigate(Route.FAMILY_SETUP)})
+ AccessibleButton("Privacidade",{navigate(Route.PRIVACY)})
  HelpGuidance()
  }
  }
+ }})
  }
  }}
  }
