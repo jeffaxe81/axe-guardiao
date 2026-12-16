@@ -8,6 +8,7 @@ class DatabaseKey(private val context: Context, private val cipher: KeystoreCiph
     fun load(): ByteArray = synchronized(lock) {
         val file = AtomicFile(File(context.noBackupFilesDir, "db-key.v1"))
         val aad = "guardiao-db-v1".encodeToByteArray()
+        check(listOf(file.baseFile,File(file.baseFile.path+".bak"),File(file.baseFile.path+".new")).none{java.nio.file.Files.isSymbolicLink(it.toPath())}){"Unexpected key file link"}
         if (file.baseFile.exists() || File(file.baseFile.path + ".bak").exists()) return@synchronized readExisting(file,aad)
         check(!File(file.baseFile.path + ".new").exists()) { "Incomplete key write" }
         check(!databaseArtifactsExist(context.getDatabasePath("guardiao.db"))) { "Database key missing" }
