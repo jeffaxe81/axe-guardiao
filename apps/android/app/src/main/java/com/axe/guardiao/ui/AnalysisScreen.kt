@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
  AnalysisNotice()
  if(text.isNotBlank()) QrResult(text)
  OutlinedTextField(value=text,onValueChange={if(it.length<=16384){text=it;generation++;result="Análise pendente"}},label={Text("Cole voluntariamente o conteúdo")})
- Button(onClick={val input=text;val request=++generation;scope.launch{val a=analyzer.analyze(SharedInput.Text(input));if(generation==request)result=when(a.risk){Risk.HIGH->"Sinais fortes de golpe. Não pague nem compartilhe códigos.";Risk.MODERATE->"Atenção: confirme por canal oficial.";else->"Risco desconhecido. Não é garantia de segurança."}}},enabled=text.isNotBlank(),modifier=Modifier.heightIn(min=72.dp)){Text("Analisar")}
+ Button(onClick={val input=text;val request=++generation;scope.launch{val a=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){analyzer.analyze(SharedInput.Text(input))};if(generation==request)result=when(a.risk){Risk.HIGH,Risk.CRITICAL->"Sinais fortes de golpe. Não pague nem compartilhe códigos.";Risk.MODERATE->"Atenção: confirme por canal oficial.";else->"Risco desconhecido. Não é garantia de segurança."}}},enabled=text.isNotBlank(),modifier=Modifier.heightIn(min=72.dp)){Text("Analisar")}
  StatusText(result)
  AccessibleButton("Limpar conteúdo",{text="";generation++;result="Conteúdo removido"})
  }
