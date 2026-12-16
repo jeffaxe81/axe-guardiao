@@ -4,5 +4,5 @@ import androidx.compose.runtime.*
 @Composable fun EventEraseConfirmation(onErase:()->Unit){
  var confirm by remember{mutableStateOf(false)}
  AccessibleButton("Excluir registros locais",{confirm=true})
- if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text("Excluir registros?")},text={Text("Os registros locais serão removidos. Nenhum alerta remoto será enviado.")},confirmButton={TextButton(onClick={confirm=false;onErase()}){Text("Excluir")}},dismissButton={TextButton(onClick={confirm=false}){Text("Cancelar")}})
+ if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text("Excluir registros?")},text={Text("Os eventos locais serão excluídos, inclusive pedidos de ajuda registrados. Esta ação não pode ser desfeita. Nenhum alerta remoto será enviado.")},confirmButton={TextButton(onClick={confirm=false;onErase()}){Text("Excluir")}},dismissButton={TextButton(onClick={confirm=false}){Text("Cancelar")}})
 }
