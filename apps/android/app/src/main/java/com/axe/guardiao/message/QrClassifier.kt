@@ -1,0 +1,8 @@
+package com.axe.guardiao.message
+enum class QrKind { PIX_STRUCTURE, URL, OTHER, INVALID }
+fun classifyQr(text:String): QrKind = when {
+ !com.axe.guardiao.domain.validateSharedInput(text)->QrKind.INVALID
+ hasValidPixStructure(text)->QrKind.PIX_STRUCTURE
+ text.startsWith("https://",true)||text.startsWith("http://",true)->QrKind.URL
+ else->QrKind.OTHER
+}
