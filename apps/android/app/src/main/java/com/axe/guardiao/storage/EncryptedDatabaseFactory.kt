@@ -8,7 +8,7 @@ class EncryptedDatabaseFactory(private val context: Context, private val keys: D
         System.loadLibrary("sqlcipher")
         val key = keys.load()
         // Factory retains the passphrase for lazy opening; do not clear it before open.
-        return Room.databaseBuilder(context, GuardiaoDatabase::class.java, "guardiao.db")
-            .openHelperFactory(SupportOpenHelperFactory(key)).build()
+        return try { Room.databaseBuilder(context.applicationContext, GuardiaoDatabase::class.java, "guardiao.db")
+            .openHelperFactory(SupportOpenHelperFactory(key)).build() } catch(e:Exception){key.fill(0);throw e}
     }
 }
