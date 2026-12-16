@@ -14,13 +14,14 @@ import kotlinx.coroutines.launch
  val scope=rememberCoroutineScope()
  val analyzer=remember{com.axe.guardiao.ai.HybridAnalyzer(LocalMessageAnalyzer(),com.axe.guardiao.ai.UnavailableInference())}
  var generation by remember{mutableStateOf(0L)}
+ var job by remember{mutableStateOf<kotlinx.coroutines.Job?>(null)}
  Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)){
  AccessibleHeading("Analisar mensagem ou link")
  AnalysisNotice()
  if(text.isNotBlank()) QrResult(text)
- OutlinedTextField(value=text,onValueChange={if(it.length<=16384){text=it;generation++;result="Análise pendente"}},label={Text("Cole voluntariamente o conteúdo")})
- Button(onClick={val input=text;val request=++generation;scope.launch{val a=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){analyzer.analyze(SharedInput.Text(input))};if(generation==request)result=when(a.risk){Risk.HIGH,Risk.CRITICAL->"Sinais fortes de golpe. Não pague nem compartilhe códigos.";Risk.MODERATE->"Atenção: confirme por canal oficial.";else->"Risco desconhecido. Não é garantia de segurança."}}},enabled=text.isNotBlank(),modifier=Modifier.heightIn(min=72.dp)){Text("Analisar")}
+ OutlinedTextField(value=text,onValueChange={if(it.length<=16384){job?.cancel();text=it;generation++;result="Análise pendente"}},label={Text("Cole voluntariamente o conteúdo")})
+ Button(onClick={val input=text;val request=++generation;job?.cancel();job=scope.launch{val a=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default){analyzer.analyze(SharedInput.Text(input))};if(generation==request)result=when(a.risk){Risk.HIGH,Risk.CRITICAL->"Sinais fortes de golpe. Não pague nem compartilhe códigos.";Risk.MODERATE->"Atenção: confirme por canal oficial.";else->"Risco desconhecido. Não é garantia de segurança."}}},enabled=validateSharedInput(text),modifier=Modifier.heightIn(min=72.dp)){Text("Analisar")}
  StatusText(result)
- AccessibleButton("Limpar conteúdo",{text="";generation++;result="Conteúdo removido"})
+ AccessibleButton("Limpar conteúdo",{job?.cancel();text="";generation++;result="Conteúdo removido"})
  }
 }
