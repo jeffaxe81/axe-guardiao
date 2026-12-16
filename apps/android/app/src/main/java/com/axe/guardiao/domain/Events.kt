@@ -13,11 +13,14 @@ interface EventOutbox {
 suspend fun EventOutbox.visitPending(maxPages:Int,visit:suspend (ProtectionEvent)->Unit){
  require(maxPages in 1..100)
  var page=pending()
- repeat(maxPages){
+ repeat(maxPages){index->
   if(page.isEmpty())return
   for(event in page)visit(event)
   val last=page.last()
-  page=pendingAfter(last.createdAtMillis,last.id)
+  if(index+1==maxPages)return
+  val next=pendingAfter(last.createdAtMillis,last.id)
+  check(next.all{it.createdAtMillis>last.createdAtMillis || (it.createdAtMillis==last.createdAtMillis && it.id>last.id)})
+  page=next
  }
 }
 interface FamilyTransport {
