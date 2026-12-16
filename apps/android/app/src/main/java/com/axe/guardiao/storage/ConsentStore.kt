@@ -1,0 +1,14 @@
+package com.axe.guardiao.storage
+import com.axe.guardiao.domain.*
+import org.json.JSONObject
+class ConsentStore(private val store:EncryptedRecordStore){
+ @Synchronized fun read(purpose:ConsentPurpose):PrivacyConsent? {
+ val bytes=store.read()?:return null
+ try{val j=JSONObject(bytes.decodeToString()).optJSONObject(purpose.name)?:return null;return PrivacyConsent(purpose,j.getBoolean("granted"),j.getLong("at"),j.getInt("version"))}finally{bytes.fill(0)}
+ }
+ @Synchronized fun save(consent:PrivacyConsent){
+ val previous=store.read();val j=try{if(previous==null)JSONObject() else JSONObject(previous.decodeToString())}finally{previous?.fill(0)}
+ j.put(consent.purpose.name,JSONObject().put("granted",consent.granted).put("at",consent.recordedAt).put("version",consent.policyVersion))
+ val bytes=j.toString().encodeToByteArray();try{store.write(bytes)}finally{bytes.fill(0)}
+ }
+}
