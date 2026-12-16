@@ -8,8 +8,8 @@ class SnapshotInstaller(private val verifier:SnapshotVerifier,private val versio
  val snapshot=try{parseSnapshot(copy,now)}catch(_:Exception){return false}
  val previous=try{versions.read()?.let{bytes->try{bytes.decodeToString().toLong().also{require(it>0)}}finally{bytes.fill(0)}}?:0L}catch(_:Exception){return false}
  if(!newerSnapshot(snapshot.version,previous))return false
- versions.write(snapshot.version.toString().encodeToByteArray())
- cache.replace(snapshot.entries)
+ try{versions.write(snapshot.version.toString().encodeToByteArray())}catch(_:Exception){return false}
+ cache.replace(snapshot.entries, SnapshotClock(now))
  return true
  }
 }
