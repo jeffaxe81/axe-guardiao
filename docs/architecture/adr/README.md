@@ -1,0 +1,70 @@
+# Registro de decisões arquiteturais
+
+Aprovadas pelo responsável do projeto. Registro consolidado resumido; versões exatas, licenças transitivas e homologação pendentes. Nenhuma decisão implica implementação concluída.
+
+## ADR-001 — Aprovada
+
+Kotlin nativo Android; Apache-2.0.
+
+## ADR-002 — Aprovada
+
+Jetpack Compose; Apache-2.0.
+
+## ADR-003 — Aprovada
+
+Material 3 e AXE Design System; acessibilidade, TalkBack, botões 72dp, texto ampliado.
+
+## ADR-004 — Aprovada
+
+Clean Architecture, MVVM e UDF; domínio independente, módulos por funcionalidade.
+
+## ADR-005 — Aprovada
+
+Coroutines, Flow, StateFlow, SharedFlow; AXE Event Processor; eventos críticos persistentes, prioridades e deduplicação.
+
+## ADR-006 — Aprovada
+
+Hilt e Dagger; contratos de dependência, injeção por construtor.
+
+## ADR-007 — Aprovada
+
+Navigation 3; rotas tipadas, autorização no servidor, recuperação e prioridade de emergência.
+
+## ADR-008 — Aprovada
+
+Room, SQLite e DataStore; AXE Persistence Engine; criptografia obrigatória, migração, retenção e fila offline.
+
+## ADR-009 — Aprovada
+
+Android Keystore, SQLCipher Community e Tink; AXE Security Engine; criptografia autenticada, rotação, recuperação e revogação.
+
+## ADR-010 — Aprovada
+
+OkHttp, Retrofit, Kotlin Serialization e Okio; AXE Network Engine; TLS, idempotência, retry seguro e sincronização offline.
+
+## ADR-011 — Aprovada
+
+WorkManager e APIs nativas; AXE Background Engine; tarefas duráveis, sem garantia de execução imediata.
+
+## ADR-012 — Aprovada
+
+CallScreeningService, RoleManager, TelecomManager e TelephonyManager; AXE Telephony Engine; orçamento interno 1s, fallback permitir, sem captura de áudio, bloqueio autorizado.
+
+## ADR-013 — Aprovada
+
+libphonenumber e E.164; AXE Phone Reputation Engine; risco 0–100, confiança separada, expiração, contestação, nenhuma denúncia isolada gera bloqueio global.
+
+## ADR-014 — Aprovada
+
+Sharesheet, ZXing, CameraX e HttpUrl; AXE Message Protection Engine; compartilhamento voluntário, QR e PIX estrutural, sem abrir links ou pagar automaticamente.
+
+## ADR-015 — Aprovada
+
+ONNX Runtime MIT, LiteRT Apache-2.0 alternativo, PyTorch e scikit-learn; AXE AI Fraud Engine; 40 componentes e 10 modelos planejados, inferência offline, explicabilidade, assinatura, rollback, auditoria de dados e modelos.
+
+## ADR-016 — Aprovada
+
+FCM principal, UnifiedPush alternativo, WebSocket complementar e NotificationManager; AXE Notification Engine; 35 componentes, fila persistente, escalonamento, confirmação humana, criptografia, idempotência, auditoria de fornecedores e LGPD.
+
+## Restrições comuns
+LGPD, autonomia, minimização, isolamento familiar, sem monitoramento oculto, sem garantia de detecção ou entrega. Código visível publicamente; não publicar segredos, dados pessoais ou material confidencial.
