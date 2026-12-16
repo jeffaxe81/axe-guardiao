@@ -7,6 +7,7 @@ interface EventOutbox {
     suspend fun persist(event: ProtectionEvent)
     // Returns a bounded batch, not a complete history.
     suspend fun pending(): List<ProtectionEvent>
+    suspend fun pendingAfter(createdAtMillis:Long,id:String):List<ProtectionEvent>
 }
 interface FamilyTransport {
     suspend fun dispatch(eventId: String): DeliveryState
