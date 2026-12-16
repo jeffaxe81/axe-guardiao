@@ -2,5 +2,5 @@ package com.axe.guardiao.storage
 import com.axe.guardiao.domain.*
 class RoomEventOutbox(private val dao: EventDao, private val codec: EventCodec): EventOutbox {
     override suspend fun persist(event: ProtectionEvent) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){dao.insert(codec.encode(event))}
-    override suspend fun pending() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){dao.pending().map(codec::decode)}
+    override suspend fun pending() = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){dao.firstPage(MAX_EVENT_PAGE).map(codec::decode)}
 }
