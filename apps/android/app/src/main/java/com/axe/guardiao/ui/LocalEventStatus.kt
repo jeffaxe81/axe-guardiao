@@ -1,0 +1,2 @@
+package com.axe.guardiao.ui
+fun localEventStatus(saved:Boolean)=if(saved) "Registrado neste aparelho. Nenhum familiar foi avisado. Ligue para alguém se precisar de ajuda." else "Não foi possível registrar. Nenhum alerta enviado. Use o telefone."
