@@ -66,5 +66,9 @@ ONNX Runtime MIT, LiteRT Apache-2.0 alternativo, PyTorch e scikit-learn; AXE AI 
 
 FCM principal, UnifiedPush alternativo, WebSocket complementar e NotificationManager; AXE Notification Engine; 35 componentes, fila persistente, escalonamento, confirmação humana, criptografia, idempotência, auditoria de fornecedores e LGPD.
 
+## ADR-017 — Aprovada
+
+Node.js 24 LTS (MIT e avisos de terceiros), TypeScript (Apache-2.0), NestJS e Fastify (MIT); AXE Backend Core proprietário, monólito modular evolutivo, 50 componentes lógicos em dez grupos: fundação, identidade, família, antifraude, reputação, emergências, comunicação, IA, comercial e governança (cinco por grupo). Camadas presentation, application, domain e infrastructure; domínio independente de frameworks e provedores. HTTPS, OAuth2/OIDC, MFA administrativo, autorização contextual, isolamento familiar, idempotência, auditoria, minimização e criptografia. Extração de serviços somente mediante necessidade comprovada. Metas propostas: disponibilidade 99,9%, API p95 300 ms, persistência de emergência p95 200 ms, RPO 5 min, RTO 30 min; não constituem SLA validado. Versões exatas e licenças transitivas pendentes de auditoria. Banco, filas e provedores serão objeto de ADRs próprias. Aprovação não implica implementação ou homologação. Visibilidade pública preservada por decisão expressa; não publicar segredos ou material confidencial.
+
 ## Restrições comuns
 LGPD, autonomia, minimização, isolamento familiar, sem monitoramento oculto, sem garantia de detecção ou entrega. Código visível publicamente; não publicar segredos, dados pessoais ou material confidencial.
