@@ -9,6 +9,17 @@ interface EventOutbox {
     suspend fun pending(): List<ProtectionEvent>
     suspend fun pendingAfter(createdAtMillis:Long,id:String):List<ProtectionEvent>
 }
+// Local traversal only; callers must not infer remote delivery.
+suspend fun EventOutbox.visitPending(maxPages:Int,visit:suspend (ProtectionEvent)->Unit){
+ require(maxPages in 1..100)
+ var page=pending()
+ repeat(maxPages){
+  if(page.isEmpty())return
+  for(event in page)visit(event)
+  val last=page.last()
+  page=pendingAfter(last.createdAtMillis,last.id)
+ }
+}
 interface FamilyTransport {
     suspend fun dispatch(eventId: String): DeliveryState
 }
