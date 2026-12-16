@@ -35,7 +35,7 @@ class MainActivity:ComponentActivity(){
  var status by remember{mutableStateOf("Modo local. Nenhum alerta remoto disponível.")}
  var busy by remember{mutableStateOf(false)}
  var savedRoute by rememberSaveable{mutableStateOf(Route.HOME.name)}
- val stack=remember{mutableStateListOf(Route.HOME).apply{if(shared!=null)add(Route.SHARE) else {val restored=runCatching{Route.valueOf(savedRoute)}.getOrDefault(Route.HOME);if(restored!=Route.HOME)add(restored)}}}
+ val stack=remember{mutableStateListOf(Route.HOME).apply{if(shared!=null)add(Route.SHARE) else {val restored=runCatching{Route.valueOf(savedRoute)}.getOrDefault(Route.HOME);val safe=com.axe.guardiao.navigation.restorableRoute(restored);if(safe!=Route.HOME)add(safe)}}}
  SideEffect{savedRoute=com.axe.guardiao.navigation.restorableRoute(stack.last()).name}
  fun navigate(route:Route){if(stack.last()!=route)stack.add(route)}
  fun home(){stack.clear();stack.add(Route.HOME)}
@@ -46,7 +46,7 @@ class MainActivity:ComponentActivity(){
  fun remove()=action{withContext(Dispatchers.IO){family.get().remove()};contactRemovalNotice()}
  Column{
  StatusText(status)
- NavDisplay(backStack=stack,onBack={if(stack.size>1){home();payload=""}},entryProvider={route->NavEntry(route){
+ NavDisplay(backStack=stack,onBack={if(stack.size>1){home();payload=""}},entryProvider={route->NavEntry(route){Column {
  if(route!=Route.HOME)AccessibleButton("Voltar",{home();payload=""})
  when(route){
  Route.SHARE->ShareReview({navigate(Route.ANALYSIS)},{payload="";home()})
@@ -63,10 +63,11 @@ class MainActivity:ComponentActivity(){
  AccessibleButton("Ler QR Code",{navigate(Route.CAMERA)})
  AccessibleButton("Contato familiar",{navigate(Route.FAMILY_SETUP)})
  AccessibleButton("Privacidade",{navigate(Route.PRIVACY)})
+ ProtectionAvailability()
  HelpGuidance()
  }
  }
- }})
+ }}})
  }
  }}
  }
