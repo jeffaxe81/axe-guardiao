@@ -17,7 +17,7 @@ import java.util.concurrent.Executors
  val context=LocalContext.current;val owner=LocalLifecycleOwner.current
  var allowed by remember{mutableStateOf(cameraAllowed(context))}
  val request=rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()){allowed=it}
- if(!allowed){Button(onClick={request.launch(android.Manifest.permission.CAMERA)}){Text("Autorizar câmera")};return}
+ if(!allowed){com.axe.guardiao.ui.AccessibleButton("Autorizar câmera",{request.launch(android.Manifest.permission.CAMERA)});return}
  val preview=remember{PreviewView(context)}
  var error by remember{mutableStateOf(false)}
  val callback by rememberUpdatedState(onResult)
@@ -31,5 +31,5 @@ import java.util.concurrent.Executors
  future.addListener({if(active){try{provider=future.get();provider?.bindToLifecycle(owner,CameraSelector.DEFAULT_BACK_CAMERA,usePreview,analysis)}catch(_:Exception){error=true}}},main)
  onDispose{active=false;analysis.clearAnalyzer();provider?.unbind(usePreview,analysis);executor.shutdown()}
  }
- if(error)Text("Câmera indisponível") else AndroidView(factory={preview},modifier=Modifier.fillMaxSize())
+ if(error)com.axe.guardiao.ui.StatusText("Câmera indisponível") else AndroidView(factory={preview},modifier=Modifier.fillMaxSize())
 }
