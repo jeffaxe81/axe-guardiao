@@ -48,11 +48,11 @@ class MainActivity:ComponentActivity(){
  Column{
  StatusText(status)
  NavDisplay(modifier=Modifier.weight(1f),backStack=stack,onBack={if(stack.size>1){home();payload=""}},entryProvider={route->NavEntry(route){Column(Modifier.fillMaxSize()) {
- if(route!=Route.HOME)AccessibleButton("Voltar",{home();payload=""})
+ if(route!=Route.HOME && route!=Route.CAMERA)AccessibleButton("Voltar",{home();payload=""})
  when(route){
  Route.SHARE->ShareReview({navigate(Route.ANALYSIS)},{payload="";home()})
  Route.ANALYSIS->AnalysisScreen(payload)
- Route.CAMERA->Box(Modifier.weight(1f)){QrScanPage({home()},{payload=it;navigate(Route.ANALYSIS)})}
+ Route.CAMERA->Box(Modifier.weight(1f)){QrScanPage({payload="";home()},{payload=it;navigate(Route.ANALYSIS)})}
  Route.FAMILY_SETUP->Column(Modifier.verticalScroll(rememberScrollState())){FamilyContactScreen({contact->action{withContext(Dispatchers.IO){family.get().save(contact)};contactStatus(true)}},{remove()},enabled=!busy)}
  Route.PRIVACY->Column(Modifier.verticalScroll(rememberScrollState())){PrivacyActions(onRemoveContact={remove()},enabled=!busy);AccessibleButton("Consultar quantidade de registros",{action{val count=withContext(Dispatchers.IO){eventPrivacy.get().count()};"Registros neste aparelho: $count."}},!busy);EventEraseConfirmation(onErase={action{val count=withContext(Dispatchers.IO){eventPrivacy.get().eraseConfirmed(true)};"Registros locais excluídos: $count."}},enabled=!busy);if(!busy)LocalHistoryScreen{eventPrivacy.get()}}
  else->Column(Modifier.verticalScroll(rememberScrollState())){
@@ -62,7 +62,7 @@ class MainActivity:ComponentActivity(){
  AccessibleButton("Registrar pedido de ajuda local",{record(EventKind.HELP)},!busy)
  AccessibleButton("Registrar que estou bem",{record(EventKind.WELLBEING)},!busy)
  AccessibleButton("Analisar mensagem",{payload="";navigate(Route.ANALYSIS)})
- AccessibleButton("Ler QR Code",{navigate(Route.CAMERA)})
+ AccessibleButton("Ler QR Code",{payload="";navigate(Route.CAMERA)})
  AccessibleButton("Contato familiar",{navigate(Route.FAMILY_SETUP)})
  AccessibleButton("Privacidade",{navigate(Route.PRIVACY)})
  ProtectionAvailability()
