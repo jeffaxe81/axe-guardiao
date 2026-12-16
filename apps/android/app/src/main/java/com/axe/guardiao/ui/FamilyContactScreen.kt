@@ -10,7 +10,8 @@ import com.axe.guardiao.telephony.PhoneNormalizer
  var name by remember{mutableStateOf("")};var number by remember{mutableStateOf("")};var confirmed by remember{mutableStateOf(false)}
  var error by remember{mutableStateOf(false)}
  Column(Modifier.padding(16.dp)){
- Text("Contato familiar local")
+ AccessibleHeading("Contato familiar local")
+ ConsentNotice()
  OutlinedTextField(name,{if(it.length<=80)name=it},label={Text("Nome")})
  OutlinedTextField(number,{if(it.length<=64)number=it},label={Text("Telefone com DDD")})
  Row{Checkbox(confirmed,{confirmed=it});Text("Autorizo guardar este contato neste aparelho para discagem manual.")}
