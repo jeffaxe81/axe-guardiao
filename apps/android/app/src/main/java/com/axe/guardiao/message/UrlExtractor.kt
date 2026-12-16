@@ -1,0 +1,2 @@
+package com.axe.guardiao.message
+fun extractUrls(text: String): List<String> = Regex("https?://[^\\s<>]+",RegexOption.IGNORE_CASE).findAll(text.take(16384)).take(20).map { it.value.trimEnd('.',',',')',';') }.toList()
