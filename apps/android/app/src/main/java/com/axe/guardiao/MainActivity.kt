@@ -38,7 +38,7 @@ class MainActivity:ComponentActivity(){
  val stack=remember{mutableStateListOf(Route.HOME).apply{if(shared!=null)add(Route.SHARE) else {val restored=runCatching{Route.valueOf(savedRoute)}.getOrDefault(Route.HOME);val safe=com.axe.guardiao.navigation.restorableRoute(restored);if(safe!=Route.HOME)add(safe)}}}
  SideEffect{savedRoute=com.axe.guardiao.navigation.restorableRoute(stack.last()).name}
  fun navigate(route:Route){if(stack.last()!=route)stack.add(route)}
- fun home(){stack.clear();stack.add(Route.HOME)}
+ fun home(){while(stack.size>1)stack.removeAt(stack.lastIndex)}
  var payload by remember{mutableStateOf(shared.orEmpty())}
  val scope=rememberCoroutineScope()
  fun action(block:suspend ()->String){if(busy)return;busy=true;scope.launch{try{status=block()}catch(e:CancellationException){throw e}catch(_:Exception){status="Operação indisponível. Nenhum alerta enviado."}finally{busy=false}}}
@@ -46,14 +46,14 @@ class MainActivity:ComponentActivity(){
  fun remove()=action{withContext(Dispatchers.IO){family.get().remove()};contactRemovalNotice()}
  Column{
  StatusText(status)
- NavDisplay(backStack=stack,onBack={if(stack.size>1){home();payload=""}},entryProvider={route->NavEntry(route){Column {
+ NavDisplay(modifier=Modifier.weight(1f),backStack=stack,onBack={if(stack.size>1){home();payload=""}},entryProvider={route->NavEntry(route){Column(Modifier.fillMaxSize()) {
  if(route!=Route.HOME)AccessibleButton("Voltar",{home();payload=""})
  when(route){
  Route.SHARE->ShareReview({navigate(Route.ANALYSIS)},{payload="";home()})
  Route.ANALYSIS->AnalysisScreen(payload)
- Route.CAMERA->Box(Modifier.fillMaxSize()){QrScanPage({home()},{payload=it;navigate(Route.ANALYSIS)})}
+ Route.CAMERA->Box(Modifier.weight(1f)){QrScanPage({home()},{payload=it;navigate(Route.ANALYSIS)})}
  Route.FAMILY_SETUP->Column(Modifier.verticalScroll(rememberScrollState())){FamilyContactScreen({contact->action{withContext(Dispatchers.IO){family.get().save(contact)};contactStatus(true)}},{remove()})}
- Route.PRIVACY->Column{PrivacyActions{remove()};EventEraseConfirmation{action{withContext(Dispatchers.IO){eventPrivacy.get().eraseConfirmed(true)};"Registros locais excluídos."}}}
+ Route.PRIVACY->Column(Modifier.verticalScroll(rememberScrollState())){PrivacyActions{remove()};EventEraseConfirmation{action{withContext(Dispatchers.IO){eventPrivacy.get().eraseConfirmed(true)};"Registros locais excluídos."}}}
  else->Column(Modifier.verticalScroll(rememberScrollState())){
  AccessibleHeading("AXE Guardião")
  AccessibleButton("Ligar para família",{action{val contact=withContext(Dispatchers.IO){family.get().read()};if(contact!=null && dialFamily(this@MainActivity,contact.e164))"Discador aberto. Confirme a ligação." else "Cadastre um contato autorizado."}},!busy)
