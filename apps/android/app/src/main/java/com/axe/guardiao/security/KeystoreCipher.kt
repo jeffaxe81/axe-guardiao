@@ -32,6 +32,6 @@ class KeystoreCipher {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key(false), GCMParameterSpec(128, payload.copyOfRange(0,12)))
         cipher.updateAAD(aad)
-        return cipher.doFinal(payload.copyOfRange(12,payload.size))
+        return cipher.doFinal(payload,12,payload.size-12)
     }
 }
