@@ -5,6 +5,7 @@ enum class DeliveryState { PENDING, PROVIDER_ACCEPTED, DEVICE_RECEIVED, ACKNOWLE
 data class ProtectionEvent(val id: String, val kind: EventKind, val createdAtMillis: Long)
 interface EventOutbox {
     suspend fun persist(event: ProtectionEvent)
+    // Returns a bounded batch, not a complete history.
     suspend fun pending(): List<ProtectionEvent>
 }
 interface FamilyTransport {
