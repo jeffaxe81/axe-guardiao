@@ -1,2 +1,2 @@
 package com.axe.guardiao.message
-fun extractUrls(text: String): List<String> = Regex("https?://[^\\s<>]+",RegexOption.IGNORE_CASE).findAll(text.take(16384)).map { it.value.trimEnd('.',',',')',';') }.filter{it.length<=2048}.distinct().take(20).toList()
+fun extractUrls(text: String): List<String> = Regex("https?://[^\\s<>]+",RegexOption.IGNORE_CASE).findAll(text.take(16384)).map { it.value.trimEnd('.',',',')',';') }.map{it.take(2049)}.distinct().take(20).toList()
