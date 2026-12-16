@@ -4,7 +4,8 @@ fun urlSignals(raw: String): Set<String> {
  if(raw.length > 2048) return setOf("url_longa")
  val url=raw.toHttpUrlOrNull() ?: return setOf("url_invalida")
  return buildSet {
- if(raw.any{it.isISOControl()}) add("caracteres_controle")
+ if(raw.any{it.isISOControl() || Character.getType(it)==Character.FORMAT.toInt()}) add("caracteres_controle")
+ if(raw.contains('\\\\')) add("barra_invertida")
  if(!url.isHttps) add("sem_https")
  if(url.username.isNotEmpty() || url.password.isNotEmpty()) add("credenciais_url")
  if(url.host.split('.').any { it.startsWith("xn--") }) add("dominio_internacionalizado")
