@@ -8,6 +8,7 @@ class DatabaseKey(private val context: Context, private val cipher: KeystoreCiph
         val file = AtomicFile(File(context.noBackupFilesDir, "db-key.v1"))
         val aad = "guardiao-db-v1".encodeToByteArray()
         if (file.baseFile.exists() || File(file.baseFile.path + ".bak").exists()) { val wrapped=file.openRead().use { input -> ByteArray(60).also { bytes -> java.io.DataInputStream(input).readFully(bytes); require(input.read()==-1) } }; return cipher.decrypt(wrapped,aad).also { require(it.size==32) } }
+        check(!File(file.baseFile.path + ".new").exists()) { "Incomplete key write" }
         check(!databaseArtifactsExist(context.getDatabasePath("guardiao.db"))) { "Database key missing" }
         val key = ByteArray(32).also { SecureRandom().nextBytes(it) }
         try {
