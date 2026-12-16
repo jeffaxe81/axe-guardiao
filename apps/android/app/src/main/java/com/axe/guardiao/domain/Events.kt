@@ -1,0 +1,18 @@
+package com.axe.guardiao.domain
+
+enum class EventKind { HELP, WELLBEING, FRAUD_WARNING }
+enum class DeliveryState { PENDING, PROVIDER_ACCEPTED, DEVICE_RECEIVED, ACKNOWLEDGED, ATTENDED, EXPIRED }
+data class ProtectionEvent(val id: String, val kind: EventKind, val createdAtMillis: Long)
+interface EventOutbox {
+    suspend fun persist(event: ProtectionEvent)
+    suspend fun pending(): List<ProtectionEvent>
+}
+interface FamilyTransport {
+    suspend fun dispatch(eventId: String): DeliveryState
+}
+interface ReputationStore {
+    suspend fun lookup(normalizedNumber: String, nowMillis: Long): Assessment
+}
+interface ModelInference {
+    suspend fun classify(text: String): Assessment
+}
