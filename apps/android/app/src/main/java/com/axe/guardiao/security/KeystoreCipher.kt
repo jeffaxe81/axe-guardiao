@@ -12,7 +12,7 @@ class KeystoreCipher {
     private companion object { val keyLock=Any() }
     private fun key(create: Boolean): SecretKey = synchronized(keyLock) {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (store.getKey(alias, null) as? SecretKey)?.let { return@synchronized it }
+        (store.getKey(alias, null) as? SecretKey)?.let { check(it.algorithm.equals("AES",true)){"Unexpected key algorithm"};return@synchronized it }
         check(!store.containsAlias(alias)) { "Unexpected key type" }
         check(create) { "Encryption key unavailable" }
         KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
