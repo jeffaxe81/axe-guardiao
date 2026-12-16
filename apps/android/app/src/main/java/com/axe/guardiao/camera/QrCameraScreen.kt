@@ -29,7 +29,7 @@ import java.util.concurrent.Executors
  val analysis=ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
  analysis.setAnalyzer(executor,QrFrameAnalyzer{value->main.execute{if(active)callback(value)}})
  future.addListener({if(active){try{provider=future.get();provider?.bindToLifecycle(owner,CameraSelector.DEFAULT_BACK_CAMERA,usePreview,analysis)}catch(_:Exception){error=true}}},main)
- onDispose{active=false;analysis.clearAnalyzer();provider?.unbind(usePreview,analysis);executor.shutdown()}
+ onDispose{active=false;try{analysis.clearAnalyzer();provider?.unbind(usePreview,analysis)}finally{executor.shutdown()}}
  }
  if(error)com.axe.guardiao.ui.StatusText("Câmera indisponível") else AndroidView(factory={preview},modifier=Modifier.fillMaxSize())
 }
