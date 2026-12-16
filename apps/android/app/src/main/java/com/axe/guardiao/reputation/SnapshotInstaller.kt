@@ -9,7 +9,7 @@ class SnapshotInstaller(private val verifier:SnapshotVerifier,private val versio
  val previous=try{versions.read()?.let{bytes->try{bytes.decodeToString(throwOnInvalidSequence=true).toLong().also{require(it>0)}}finally{bytes.fill(0)}}?:0L}catch(_:Exception){return false}
  if(!newerSnapshot(snapshot.version,previous) || snapshot.expiresAt<=System.currentTimeMillis())return false
  try{versions.write(snapshot.version.toString().encodeToByteArray())}catch(_:Exception){return false}
- try{cache.replace(snapshot.entries, SnapshotClock(now))}catch(_:Exception){return false}
+ try{cache.replace(snapshot.entries, SnapshotClock(now))}catch(_:Exception){cache.clear();return false}
  return true
  }
 }
