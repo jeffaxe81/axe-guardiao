@@ -1,7 +1,7 @@
 package com.axe.guardiao.message
 import java.text.Normalizer
 import java.util.Locale
-fun normalizedText(text: String): String = Normalizer.normalize(text.take(16384),Normalizer.Form.NFD).replace(Regex("\\p{M}+"),"").lowercase(Locale.ROOT)
+fun normalizedText(text: String): String = Normalizer.normalize(text.take(16384),Normalizer.Form.NFKD).replace(Regex("\\p{M}+"),"").replace(Regex("\\p{Cf}+"),"").lowercase(Locale.ROOT)
 fun textSignals(text: String): Set<String> {
  val t=normalizedText(text)
  return buildSet {
