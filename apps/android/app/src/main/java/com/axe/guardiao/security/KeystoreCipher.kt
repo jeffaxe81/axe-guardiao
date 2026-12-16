@@ -12,6 +12,7 @@ class KeystoreCipher {
     @Synchronized private fun key(create: Boolean): SecretKey {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (store.getKey(alias, null) as? SecretKey)?.let { return it }
+        check(!store.containsAlias(alias)) { "Unexpected key type" }
         check(create) { "Encryption key unavailable" }
         return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
             init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
@@ -20,13 +21,14 @@ class KeystoreCipher {
         }.generateKey()
     }
     fun encrypt(plain: ByteArray, aad: ByteArray): ByteArray {
+        require(plain.size<=65536 && aad.size in 1..1024)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, key(true)); cipher.updateAAD(aad)
         check(cipher.iv.size == 12)
         return cipher.iv + cipher.doFinal(plain)
     }
     fun decrypt(payload: ByteArray, aad: ByteArray): ByteArray {
-        require(payload.size >= 28)
+        require(payload.size in 28..65564 && aad.size in 1..1024)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE, key(false), GCMParameterSpec(128, payload.copyOfRange(0,12)))
         cipher.updateAAD(aad)
