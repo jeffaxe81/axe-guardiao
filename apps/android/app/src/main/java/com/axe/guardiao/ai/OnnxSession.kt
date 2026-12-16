@@ -6,7 +6,7 @@ class OnnxSession(bytes:ByteArray,manifest:ModelManifest):AutoCloseable {
  private var closed=false
  private val input=manifest.inputName
  private val output=manifest.outputName
- init { require(manifest.valid() && bytes.size.toLong()==manifest.size); val copy=bytes.copyOf(); try { require(verifyModel(copy,manifest));session=OrtSession.SessionOptions().use{env.createSession(copy,it)} } finally {copy.fill(0)} }
+ init { require(manifest.valid() && bytes.size.toLong()==manifest.size); val copy=bytes.copyOf(); try { require(verifyModel(copy,manifest));val opened=OrtSession.SessionOptions().use{env.createSession(copy,it)};try{require(opened.inputNames==setOf(input) && output in opened.outputNames);session=opened}catch(e:Exception){opened.close();throw e} } finally {copy.fill(0)} }
  @Synchronized fun score(features:FloatArray):Float? {
  check(!closed)
  require(features.size==6 && features.all{it.isFinite() && it in 0f..1f})
