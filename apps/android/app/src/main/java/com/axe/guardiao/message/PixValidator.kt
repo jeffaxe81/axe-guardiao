@@ -1,5 +1,6 @@
 package com.axe.guardiao.message
 fun hasValidPixStructure(text: String): Boolean {
+ if(text.length !in 8..4096)return false
  val raw=text.encodeToByteArray()
  val fields=parsePixFields(raw) ?: return false
  val map=fields.associate { it.tag to it.value }
