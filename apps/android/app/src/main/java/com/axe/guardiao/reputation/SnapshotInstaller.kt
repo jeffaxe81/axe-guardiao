@@ -2,10 +2,11 @@ package com.axe.guardiao.reputation
 import com.axe.guardiao.storage.EncryptedRecordStore
 class SnapshotInstaller(private val verifier:SnapshotVerifier,private val versions:EncryptedRecordStore,private val cache:ReputationCache){
  @Synchronized fun install(payload:ByteArray,signature:ByteArray,now:Long):Boolean {
+ if(payload.size !in 1..2000000 || signature.size !in 1..512)return false
  val copy=payload.copyOf()
  if(!verifier.verify(copy,signature.copyOf()))return false
- val snapshot=parseSnapshot(copy,now)
- val previous=versions.read()?.decodeToString()?.toLong()?:0L
+ val snapshot=try{parseSnapshot(copy,now)}catch(_:Exception){return false}
+ val previous=try{versions.read()?.let{bytes->try{bytes.decodeToString().toLong().also{require(it>0)}}finally{bytes.fill(0)}}?:0L}catch(_:Exception){return false}
  if(!newerSnapshot(snapshot.version,previous))return false
  versions.write(snapshot.version.toString().encodeToByteArray())
  cache.replace(snapshot.entries)
