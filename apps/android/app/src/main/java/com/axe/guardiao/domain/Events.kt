@@ -1,4 +1,5 @@
 package com.axe.guardiao.domain
+import kotlinx.coroutines.ensureActive
 
 enum class EventKind { HELP, WELLBEING, FRAUD_WARNING }
 enum class DeliveryState { PENDING, PROVIDER_ACCEPTED, DEVICE_RECEIVED, ACKNOWLEDGED, ATTENDED, EXPIRED }
@@ -15,7 +16,8 @@ suspend fun EventOutbox.visitPending(maxPages:Int,visit:suspend (ProtectionEvent
  var page=pending()
  repeat(maxPages){index->
   if(page.isEmpty())return
-  for(event in page)visit(event)
+  check(page.zipWithNext().all{(a,b)->b.createdAtMillis>a.createdAtMillis || (b.createdAtMillis==a.createdAtMillis && b.id>a.id)})
+  for(event in page){kotlinx.coroutines.currentCoroutineContext().ensureActive();visit(event)}
   val last=page.last()
   if(index+1==maxPages)return
   val next=pendingAfter(last.createdAtMillis,last.id)
