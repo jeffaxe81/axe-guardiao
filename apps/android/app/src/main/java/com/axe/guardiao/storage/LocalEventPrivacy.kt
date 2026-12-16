@@ -6,7 +6,7 @@ class LocalEventPrivacy(private val dao:EventDao,private val codec:EventCodec){
  return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){rows.map(codec::decode)}
  }
  suspend fun count()=dao.count()
- suspend fun firstPage(limit:Int):List<EventEntity>{require(validEventPage(limit));return dao.firstPage(limit)}
- suspend fun nextPage(time:Long,id:String,limit:Int):List<EventEntity>{require(validEventPage(limit));require(time>0 && id.length==36 && java.util.UUID.fromString(id).toString()==id);return dao.after(time,id,limit)}
+ private suspend fun firstPage(limit:Int):List<EventEntity>{require(validEventPage(limit));return dao.firstPage(limit)}
+ private suspend fun nextPage(time:Long,id:String,limit:Int):List<EventEntity>{require(validEventPage(limit));require(time>0 && id.length==36 && java.util.UUID.fromString(id).toString()==id);return dao.after(time,id,limit)}
  suspend fun eraseConfirmed(confirmed:Boolean):Int {require(confirmed);return dao.clearAll()}
 }
