@@ -4,5 +4,7 @@ import androidx.room.*
 interface EventDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insert(event: EventEntity)
     @Query("SELECT * FROM event_outbox ORDER BY createdAtMillis, id") suspend fun pending(): List<EventEntity>
+    @Query("SELECT COUNT(*) FROM event_outbox") suspend fun count(): Int
+    @Query("DELETE FROM event_outbox") suspend fun clearAll(): Int
     @Query("DELETE FROM event_outbox WHERE id = :id") suspend fun remove(id: String)
 }
