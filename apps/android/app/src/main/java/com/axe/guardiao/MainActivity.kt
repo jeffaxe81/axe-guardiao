@@ -56,8 +56,8 @@ class MainActivity:ComponentActivity(){
  Route.PRIVACY->Column(Modifier.verticalScroll(rememberScrollState())){PrivacyActions{remove()};EventEraseConfirmation{action{withContext(Dispatchers.IO){eventPrivacy.get().eraseConfirmed(true)};"Registros locais excluídos."}}}
  else->Column(Modifier.verticalScroll(rememberScrollState())){
  AccessibleHeading("AXE Guardião")
- AccessibleButton("Ligar para família",{action{val contact=withContext(Dispatchers.IO){family.get().read()};if(contact!=null && dialFamily(this@MainActivity,contact.e164))"Discador aberto. Confirme a ligação." else "Cadastre um contato autorizado."}},!busy)
- AccessibleButton("Preciso de ajuda",{record(EventKind.HELP)},!busy)
+ AccessibleButton("Ligar para família",{action{val contact=withContext(Dispatchers.IO){family.get().read()};if(contact==null)"Cadastre um contato autorizado." else if(dialFamily(this@MainActivity,contact.e164))"Discador aberto. Confirme a ligação." else "Discador indisponível. Use o telefone para pedir ajuda."}},!busy)
+ AccessibleButton("Registrar pedido de ajuda local",{record(EventKind.HELP)},!busy)
  AccessibleButton("Estou bem",{record(EventKind.WELLBEING)},!busy)
  AccessibleButton("Analisar mensagem",{payload="";navigate(Route.ANALYSIS)})
  AccessibleButton("Ler QR Code",{navigate(Route.CAMERA)})
