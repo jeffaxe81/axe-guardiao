@@ -2,7 +2,7 @@ package com.axe.guardiao.camera
 import androidx.camera.core.ImageProxy
 fun copyLuma(image:ImageProxy):ByteArray? {
  val w=image.width;val h=image.height
- if(w !in 1..4096 || h !in 1..4096)return null
+ if(!validFrameDimensions(w,h))return null
  val p=image.planes.firstOrNull()?:return null
  if(p.rowStride<=0 || p.pixelStride<=0)return null
  val b=p.buffer.duplicate();val start=b.position();val last=start.toLong()+(h-1L)*p.rowStride+(w-1L)*p.pixelStride
