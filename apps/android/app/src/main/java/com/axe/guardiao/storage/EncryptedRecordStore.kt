@@ -11,17 +11,18 @@ class EncryptedRecordStore(context:Context,private val cipher:KeystoreCipher,nam
  private val aad=("record-v1:"+name).encodeToByteArray()
  private fun exists()=file.baseFile.exists() || File(file.baseFile.path+".bak").exists()
  private fun incomplete()=File(file.baseFile.path+".new").exists()
- @Synchronized fun read():ByteArray? {
-  if(!exists()){check(!incomplete()){"Incomplete record"};return null}
+ private companion object { val lock=Any() }
+ fun read():ByteArray? = synchronized(lock) {
+  if(!exists()){check(!incomplete()){"Incomplete record"};return@synchronized null}
   val buffer=ByteArray(MAX_ENCRYPTED_RECORD_BYTES+1)
   try {
    val n=file.openRead().use{input->var count=0;while(count<buffer.size){val got=input.read(buffer,count,buffer.size-count);if(got<0)break;check(got>0);count+=got};count}
    require(validEncryptedRecordSize(n.toLong()))
    val encrypted=buffer.copyOf(n)
-   try{return cipher.decrypt(encrypted,aad)}finally{encrypted.fill(0)}
+   try{cipher.decrypt(encrypted,aad)}finally{encrypted.fill(0)}
   }finally{buffer.fill(0)}
  }
- @Synchronized fun write(value:ByteArray){
+ fun write(value:ByteArray)=synchronized(lock){
   require(value.size<=65536)
   read()?.fill(0)
   val encrypted=cipher.encrypt(value,aad)
@@ -32,5 +33,5 @@ class EncryptedRecordStore(context:Context,private val cipher:KeystoreCipher,nam
    try{check(verified.contentEquals(value)){"Record verification failed"}}finally{verified.fill(0)}
   }finally{encrypted.fill(0)}
  }
- @Synchronized fun clear(){file.delete();check(!exists() && !incomplete()){"Record deletion failed"}}
+ fun clear()=synchronized(lock){file.delete();check(!exists() && !incomplete()){"Record deletion failed"}}
 }
